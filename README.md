@@ -1,8 +1,5 @@
-# cams-go-utils
+# cams-go-utils: Golang Helpers for OnTaVu Cams
 
-What both sides of [Cams](https://github.com/ontavu/cams) use in Go: the LAN side
-(`cams-agent`, AGPL-3.0) and the cloud side (`cams-hub`, proprietary). It is under the
-MPL-2.0 so that both can link it.
 
 ```go
 import "github.com/ontavu/cams-go-utils/utils"

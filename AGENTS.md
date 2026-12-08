@@ -67,8 +67,8 @@ Cams requires this module by its tag, never through a `replace`: its CI and its 
 build see only the cams repository. A change therefore reaches Cams in three steps:
 
 1. Merge it here, then tag `vX.Y.Z` and push the tag. Stay below v1 while the API moves.
-2. `go get github.com/ontavu/cams-go-utils@vX.Y.Z`, then `go mod tidy`, in `cams-hub/go/`
-   of ontavu/cams and in ontavu/cams-agent.
+2. `go get github.com/ontavu/cams-go-utils@vX.Y.Z`, then `go mod tidy`, in the `go/` of
+   ontavu/cams-hub and in ontavu/cams-agent.
 3. Make any signature change on their side in the same change as the bump.
 
 To develop both at once, put a `go.work` in the directory that holds the clones. Commit it
@@ -90,11 +90,21 @@ No error package: this module stopped depending on `github.com/juju/errors`, whi
 still uses, and must not take it or another one back.
 
 - **Context is added with `fmt.Errorf("...: %w", err)`**, so `errors.Is` and `errors.As`
-  still reach the cause -- `fs.ErrNotExist` for a file `ServeTLS` cannot read, say.
+  still reach the cause -- `fs.ErrNotExist` for a file `ClientConfig.Credentials` cannot
+  read, say.
 - **A condition a caller may test is a constant of type `ConstError`**, declared with
   `const`, never a variable from `errors.New`: a variable can be reassigned by any package
-  that imports this one. `ErrNoCertificatePath` in `utils/grpc.go` is the example.
+  that imports this one. `ErrNoCertificatePath` in `utils/tls.go` is the example.
 - **Where the standard library has the sentinel, it is the one returned**:
-  `errors.ErrUnsupported` for what is not written yet, as in `DialTLS`.
+  `fs.ErrNotExist` above, or `errors.ErrUnsupported` for what is not written yet.
 - **A message says what is wrong, and not the input that was wrong.** The caller has the
   path it passed; repeating it in the error only doubles it in a log line.
+
+### Secrets
+
+- **Cleartext is only ever a name**: `DialInsecure` and `ServeInsecure`. A zero value, a
+  missing option or an empty field never means "no TLS".
+- **A key or a token is never logged, printed, or put in an error message.** A key is
+  taken as a path, so that it never travels through a flag or an environment; a token is
+  held by `BearerToken`, which prints as redacted whatever prints it. The tests check
+  both with a marker.
